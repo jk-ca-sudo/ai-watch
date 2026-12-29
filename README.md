@@ -1,6 +1,11 @@
-<img src="docs/icon.png" width="96" align="right" alt="AI Watch icon">
+<img src="docs/hero.png" alt="AI Watch: see what AI is costing your Mac. The AI tab and the History tab of the menu bar app.">
 
 # AI Watch
+
+**See what AI is costing your Mac.** A free menu bar app for macOS that shows the processor, memory, graphics and watts used by every AI tool and everything it launches, live and over time.
+
+**[Download AI Watch 1.0.0](https://github.com/jk-ca-sudo/ai-watch/releases/latest)** · macOS 14 or newer · Apple silicon and Intel · [How to install](#install)
+
 
 AI Watch is a macOS menu bar app that shows, live, what AI tools and everything they launch cost your Mac, per tool and per session: processor, memory, graphics, and watts. A session is a tool's own process plus every test, build, and script it started. It also includes every feature of its sister app, [Power Watch](https://github.com/jk-ca-sudo/power-watch): once-a-second readings of watts arriving from the charger, watts the Mac is using, and watts going into or out of the battery, with an alarm when the battery drains while plugged in that names the AI session drawing the most. It is a universal build (Apple silicon and Intel) for macOS 14 or newer, and works on both laptops and desktop Macs (battery and charger features hide on desktops).
 

@@ -234,6 +234,9 @@ import SwiftUI
             }
         }
     }
+    // The readme's opening image and the link preview card.
+    settings.data.density = .compact
+    save(HeroView(monitor: monitor, settings: settings), "hero.png", dark: true)
     settings.data.density = .normal
     monitor.runDrill(seconds: 60)
     for _ in 0..<26 { monitor.tick(); RunLoop.main.run(until: Date().addingTimeInterval(0.5)) }
@@ -264,5 +267,49 @@ func fillDemoHistory(_ store: HistoryStore, tools: [AIToolUsage]) {
             store.recordPower(inputW: min(load, 92), systemW: load, batteryW: -drain, onAC: true, hasBattery: true, interval: 30, at: t)
         }
         if back % 9 == 3 { store.recordAlarm(at: day) }
+    }
+}
+
+/// The picture at the top of the readme: the name, one line on what it does, and two real tabs.
+struct HeroView: View {
+    @ObservedObject var monitor: Monitor
+    @ObservedObject var settings: Settings
+
+    private func panel(_ tab: Tab) -> some View {
+        RootView(monitor: monitor, settings: settings, quit: {}, tab: tab, flat: true)
+            .frame(height: 548, alignment: .top)
+            .clipped()
+            .background(Color(nsColor: .windowBackgroundColor))
+            .clipShape(RoundedRectangle(cornerRadius: 16))
+            .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.white.opacity(0.14), lineWidth: 1))
+            .shadow(color: .black.opacity(0.55), radius: 26, y: 14)
+    }
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 26) {
+            VStack(alignment: .leading, spacing: 14) {
+                if let icon = NSImage(contentsOf: Bundle.main.bundleURL.appendingPathComponent("Contents/Resources/AppIcon.icns")) {
+                    Image(nsImage: icon).resizable().interpolation(.high).frame(width: 132, height: 132).padding(.leading, -12)
+                }
+                Text("AI Watch").font(.system(size: 68, weight: .bold)).foregroundStyle(.white)
+                Text("See what AI is costing your Mac.")
+                    .font(.system(size: 25, weight: .semibold)).foregroundStyle(.white.opacity(0.92))
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("Processor, memory, graphics and watts for every AI tool and everything it launches. Live, and over time.")
+                    .font(.system(size: 17)).foregroundStyle(.white.opacity(0.66)).lineSpacing(3)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("A free menu bar app for macOS")
+                    .font(.system(size: 14, weight: .medium)).foregroundStyle(Color(red: 0.36, green: 0.72, blue: 1))
+                    .padding(.top, 4)
+            }
+            .frame(width: 372, alignment: .leading)
+            panel(.ai)
+            panel(.history).offset(y: 34)
+        }
+        .padding(.horizontal, 44)
+        .frame(width: 1280, height: 640)
+        .background(LinearGradient(colors: [Color(red: 0.05, green: 0.07, blue: 0.14), Color(red: 0.09, green: 0.12, blue: 0.24)],
+                                   startPoint: .topLeading, endPoint: .bottomTrailing))
+        .clipped()
     }
 }
