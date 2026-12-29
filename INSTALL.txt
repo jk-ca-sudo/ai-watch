@@ -1,0 +1,40 @@
+AI WATCH 1.0.0
+
+AI Watch is a menu bar app that shows, live, what AI tools and everything they launch
+cost your Mac (processor, memory, graphics, and watts), per tool and per session. It
+also tracks charger input, system load, and battery flow once a second, and sounds an
+alarm naming the biggest AI draw if your battery drains while plugged in.
+
+REQUIREMENTS
+- macOS 14 or newer.
+- Apple silicon or Intel Mac (universal build).
+- Laptops and desktop Macs (battery and charger items hide on desktop Macs).
+
+INSTALL
+This release is ad-hoc signed and not notarized with an Apple Developer ID yet, so
+macOS blocks the first launch until you approve it once.
+
+1. Drag AI Watch.app into the Applications folder.
+2. Open AI Watch from Applications. macOS will say it cannot verify the developer.
+   Click Done (or OK).
+3. Open System Settings > Privacy & Security, scroll down to Security, and click
+   "Open Anyway" next to AI Watch. Confirm with your password or Touch ID.
+4. Allow notifications when asked if you want Notification Center alerts.
+
+An icon and watt figure appear in the menu bar. Click it to open the panel.
+
+OPEN AT LOGIN
+Click the AI Watch menu bar icon, open the Settings tab, and turn on "Open at login"
+under Startup.
+
+NOTES
+- Large chargers (such as 140 W) often report a lower power contract when the Mac is
+  light on load. AI Watch remembers the highest wattage each charger offers, or you can
+  enter the printed rating under Display > Connected adapter.
+- The Settings tab has a 25-second Drain drill that tests the alarm without changing
+  anything on your Mac.
+- There are no automatic updates yet. To update later, download the new disk
+  image and replace AI Watch.app in Applications.
+
+PRIVACY
+Everything stays on your Mac: no network connections, no telemetry, and no account.
