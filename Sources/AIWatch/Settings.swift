@@ -151,7 +151,7 @@ enum Density: String, Codable, CaseIterable, Identifiable {
     var id: String { rawValue }
     var label: String { rawValue.capitalized }
     var scale: CGFloat { self == .compact ? 0.88 : self == .normal ? 1.0 : 1.18 }
-    var menuBarPoints: CGFloat { self == .compact ? 11 : self == .normal ? 12 : 13.5 }
+    var menuBarPoints: CGFloat { self == .compact ? 12 : self == .normal ? 13 : 14.5 }
 }
 
 struct SettingsData: Codable, Equatable {
@@ -173,6 +173,8 @@ struct SettingsData: Codable, Equatable {
     /// Battery buffer: while on, the two drain alerts stay quiet until the charge is at or below the floor.
     var bufferEnabled = false
     var bufferFloor = 80.0
+    /// Adds the battery's charge ("79%") to the menu bar, ahead of the symbol. Laptops only.
+    var showBatteryPercent = false
 
     init() {}
 
@@ -198,12 +200,20 @@ struct SettingsData: Codable, Equatable {
         aiInterval = get(.aiInterval, d.aiInterval)
         bufferEnabled = get(.bufferEnabled, d.bufferEnabled)
         bufferFloor = get(.bufferFloor, d.bufferFloor)
+        showBatteryPercent = get(.showBatteryPercent, d.showBatteryPercent)
     }
 
     func rule(_ id: RuleID) -> RuleConfig { rules[id.rawValue] ?? RuleInfo.info(id).defaults }
 
     /// True while the charge is still above the owner's floor, so a drain on the adapter is allowed.
     func inBuffer(_ percent: Double) -> Bool { bufferEnabled && percent > bufferFloor }
+
+    /// The charge to show in the menu bar ("79%"), ahead of the symbol, when the owner asked for it.
+    /// nil when the option is off or the Mac has no battery.
+    func batteryPercentText(percent: Double, hasBattery: Bool) -> String? {
+        guard showBatteryPercent, hasBattery else { return nil }
+        return "\(Int(percent.rounded()))%"
+    }
 }
 
 final class Settings: ObservableObject {

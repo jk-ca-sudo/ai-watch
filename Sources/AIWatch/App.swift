@@ -66,24 +66,34 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             }
             if (draining || monitor.usingBuffer) && mode != .battery { text += " −" + w(-s.batteryW) }
         }
+        let charge = settings.data.batteryPercentText(percent: s.percent, hasBattery: s.hasBattery)
 
         let sounding = !monitor.soundingAlarms.isEmpty
         flash = sounding ? !flash : false
         let color: NSColor? = monitor.hasAlarm || draining ? .systemRed : (monitor.active.contains { $0.rule != .unplugged } ? .systemOrange : nil)
-        let key = "\(symbol)|\(text)|\(color?.description ?? "")|\(flash)|\(settings.data.density)"
+        let key = "\(charge ?? "")|\(symbol)|\(text)|\(color?.description ?? "")|\(flash)|\(settings.data.density)"
         guard key != lastTitle else { return }
         lastTitle = key
 
         let img = NSImage(systemSymbolName: symbol, accessibilityDescription: "Power")
         img?.isTemplate = color == nil
-        if let color, let img {
-            button.image = img.withSymbolConfiguration(NSImage.SymbolConfiguration(paletteColors: [color]))
-        } else {
-            button.image = img
-        }
+        let tinted = color.flatMap { c in img?.withSymbolConfiguration(NSImage.SymbolConfiguration(paletteColors: [c])) } ?? img
         var attrs: [NSAttributedString.Key: Any] = [.font: NSFont.monospacedDigitSystemFont(ofSize: settings.data.density.menuBarPoints, weight: .medium)]
         if let color { attrs[.foregroundColor] = color }
-        button.attributedTitle = NSAttributedString(string: " " + text, attributes: attrs)
+        if let charge, let tinted {
+            // The charge goes ahead of the symbol ("79% ⚡ 94W"), so the symbol sits inside the text.
+            let title = NSMutableAttributedString(string: charge + " ", attributes: attrs)
+            let mark = NSTextAttachment()
+            mark.image = tinted
+            title.append(NSAttributedString(attachment: mark))
+            title.append(NSAttributedString(string: " " + text, attributes: attrs))
+            title.addAttributes(attrs, range: NSRange(location: 0, length: title.length))
+            button.image = nil
+            button.attributedTitle = title
+        } else {
+            button.image = tinted
+            button.attributedTitle = NSAttributedString(string: " " + text, attributes: attrs)
+        }
         button.wantsLayer = true
         button.layer?.cornerRadius = 4
         button.layer?.backgroundColor = flash ? NSColor.systemRed.withAlphaComponent(0.35).cgColor : nil

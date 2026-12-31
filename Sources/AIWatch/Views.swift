@@ -629,6 +629,16 @@ struct DisplayTab: View {
                     .contentShape(Rectangle())
                     .onTapGesture { withAnimation(.snappy(duration: 0.15)) { settings.data.menuBarMode = m } }
                 }
+                if s.hasBattery {
+                    Divider()
+                    Toggle(isOn: $settings.data.showBatteryPercent) {
+                        Text("Add the battery charge").font(ui.font(13)).frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .toggleStyle(SwitchStyle())
+                    .accessibilityLabel("Add the battery charge")
+                    Text("Shows the charge ahead of the symbol, as in \u{201C}79% \u{26A1}\u{FE0E} 94W\u{201D}.")
+                        .font(ui.font(11)).foregroundStyle(.secondary)
+                }
             }
             Card(title: "Refresh every") {
                 Segmented(options: [(0.5, "½ s"), (1.0, "1 s"), (2.0, "2 s"), (5.0, "5 s")], selection: $settings.data.refreshInterval)

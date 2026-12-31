@@ -75,6 +75,15 @@ func runSelfTest() -> Bool {
     let old = (try? JSONDecoder().decode(SettingsData.self, from: Data("{\"refreshInterval\":1}".utf8))) ?? buf
     check("buffer: settings saved by 1.0.0 load with the buffer off", !old.bufferEnabled && old.bufferFloor == 80)
 
+    // 5d. The battery charge in the menu bar.
+    var pct = SettingsData()
+    check("percent: off by default", pct.batteryPercentText(percent: 79.4, hasBattery: true) == nil)
+    pct.showBatteryPercent = true
+    check("percent: shown rounded", pct.batteryPercentText(percent: 79.4, hasBattery: true) == "79%")
+    check("percent: never on a Mac with no battery", pct.batteryPercentText(percent: 0, hasBattery: false) == nil)
+    check("percent: settings saved by an older version load with it off",
+          !((try? JSONDecoder().decode(SettingsData.self, from: Data("{}".utf8)))?.showBatteryPercent ?? true))
+
     // 5c. Load is worked out from the same second's adapter and battery readings.
     #if arch(arm64)
     check("load: adapter in less battery charging", PowerReader.alignedLoad(reported: 40, inputW: 100, batteryW: 30, hasBattery: true) == 70)

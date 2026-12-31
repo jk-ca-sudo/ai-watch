@@ -48,7 +48,7 @@ I first built [Power Watch](https://github.com/jk-ca-sudo/power-watch) to catch 
 - Live once-a-second readings of adapter input watts, system load watts, and battery charge or drain watts.
 - Adapter headroom, peak and average draw, current power contract (watts and volts), delivered voltage and current, and battery charge and temperature.
 - A scrolling power chart covering 2, 5, 15, or 30 minutes.
-- Seven menu bar display options: adapter input, system load, battery flow, input and load, share of adapter, AI memory, or AI processor.
+- Seven menu bar display options: adapter input, system load, battery flow, input and load, share of adapter, AI memory, or AI processor. An optional switch adds the battery charge ahead of the symbol, as in "79% ⚡ 94W".
 - On desktop Macs, battery and charger tiles, rules, and details hide themselves.
 
 ### AI

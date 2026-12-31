@@ -4,6 +4,16 @@ All notable changes to AI Watch are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.2] - 2026-12-31
+
+### Added
+
+- **Battery charge in the menu bar** (Settings, off by default): shows the charge ahead of the symbol, as in "79% ⚡ 94W". Laptops only.
+
+### Changed
+
+- **Menu bar text is one point larger** at each text size (12, 13 and 14.5 points for Compact, Normal and Comfortable).
+
 ## [1.1.1] - 2026-12-30
 
 ### Fixed
