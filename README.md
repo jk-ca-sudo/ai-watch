@@ -72,6 +72,11 @@ When the battery drains while plugged in, the alarm names the AI session drawing
 
 **Battery buffer** (off by default): under heavy load a Mac on its adapter dips into the battery for short peaks. Turn the buffer on at the top of the **Alerts** tab and the two drain alerts stay quiet while the charge is above the level you pick (80% to start). At that level or lower they work as usual, and the panel and menu bar still show the drain.
 
+<p>
+  <img src="docs/alerts-light.png" width="390" alt="The Alerts tab in light mode: the Battery buffer card switched on and set to stay quiet above 80 percent, then a card for each alert with its switch, trip point and delay">
+  <img src="docs/alerts-dark.png" width="390" alt="The Alerts tab in dark mode">
+</p>
+
 | Alert | Default trigger | Default response |
 | --- | --- | --- |
 | Draining while plugged in* | Battery discharging 2 W or more on AC, for 5 s | Alarm |
