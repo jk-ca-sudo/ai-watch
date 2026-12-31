@@ -82,6 +82,20 @@ final class PowerReader {
         }
     }()
 
+    /// The Mac's own load figure (`PSTR`) runs a second behind the adapter and battery figures on
+    /// Apple silicon: it is last second's adapter input minus an older battery reading. So on a
+    /// laptop the load is worked out from this second's readings instead: what comes in from the
+    /// adapter, less what goes into the battery (or plus what comes out of it). The three numbers
+    /// on screen then always add up. Desktops and Intel Macs keep the reported figure.
+    static func alignedLoad(reported: Double, inputW: Double, batteryW: Double, hasBattery: Bool) -> Double {
+        #if arch(arm64)
+        guard hasBattery else { return reported }
+        return max(0, inputW - batteryW)
+        #else
+        return reported
+        #endif
+    }
+
     func read() -> Sample {
         var s = Sample()
         s.hasBattery = PowerReader.hasBattery
@@ -109,6 +123,7 @@ final class PowerReader {
             }
             s.inputV = smc.double("VD0R") ?? 0
             s.inputA = smc.double("ID0R") ?? 0
+            s.systemW = PowerReader.alignedLoad(reported: s.systemW, inputW: s.onAC ? s.inputW : 0, batteryW: s.batteryW, hasBattery: s.hasBattery)
             // Charge and temperature move slowly: read them every fifth pass and reuse the value
             // in between. The watt figures above are read every time.
             if slowTick % 5 == 0 || slowPercent == 0 {

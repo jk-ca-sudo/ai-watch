@@ -4,6 +4,12 @@ All notable changes to AI Watch are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.1] - 2026-12-30
+
+### Fixed
+
+- **System load ran one second behind** the adapter and battery readings on Apple silicon laptops, so the three numbers (and the figures in a drain alert) did not add up. Load is now worked out from the same second's adapter and battery readings.
+
 ## [1.1.0] - 2026-12-30
 
 ### Added
