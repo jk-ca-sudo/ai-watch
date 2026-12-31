@@ -16,6 +16,8 @@ To measure power and group running AI tools into sessions, AI Watch reads local 
   - For all visible processes: PID, parent PID, short process name, start time, and executable path (when readable).
   - For your own user account's processes only: working folder (`PROC_PIDVNODEPATHINFO`), command-line arguments (`KERN_PROCARGS2`), and per-process processor, memory footprint, and energy counters (`proc_pid_rusage`). Other users' processes and system daemons do not have arguments, working folders, or resource counters read.
 
+- **Claude Code's own records** (only while **Count Claude Code activity** is on, the default): the files Claude Code keeps under `~/.claude/projects`. From each reply AI Watch reads the time, the model name, the token counts, the session id, the project folder name, the working folder path, the git branch, and the name of the first tool used. It does not keep prompts, replies, or file contents.
+
 When you enable the optional **Raise the volume if muted or low** setting under **Sounds** (off by default), AI Watch runs a local AppleScript during an alarm to check and raise macOS output volume.
 
 ## What is never stored, logged, or shown
@@ -37,9 +39,11 @@ AI Watch writes only to these local locations:
 3. **Usage history** (`~/Library/Application Support/AI Watch/history.json`):
    - Daily aggregated totals per tool and per session label (project folder name or local model name, or empty when none is known), plus daily whole-Mac energy, drain-on-AC, peak AI memory, and alarm counts.
    - If the file is ever unreadable on launch, AI Watch moves the corrupt copy aside as `history-corrupt-<timestamp>.json` in the same folder instead of overwriting it silently.
-4. **Notification Center** (when **Post alerts to Notification Center** is on):
+4. **Claude Code activity counts** (`~/Library/Application Support/AI Watch/claude-activity.db`, only while **Count Claude Code activity** is on):
+   - One row per Claude Code reply with its time, model name, token counts, session id, project folder name, working folder path, git branch and first tool name, plus the list of record files already counted (their paths). No prompt or reply text.
+5. **Notification Center** (when **Post alerts to Notification Center** is on):
    - Alert banners delivered to macOS Notification Center can display the same session titles (project folder names or local model names) and process names as the event log.
-5. **Login item** (only if you turn on **Open at login**):
+6. **Login item** (only if you turn on **Open at login**):
    - Registers AI Watch with macOS through `SMAppService`.
 
 Because project folder names (and local model names for local runners) serve as session titles, they appear in `history.json` and can appear in alert notifications and `events.log`.

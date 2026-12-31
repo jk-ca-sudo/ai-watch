@@ -9,6 +9,7 @@ final class Monitor: ObservableObject {
     let engine = AlertEngine()
     let ai = AIMonitor()
     let archive: HistoryStore
+    let claude = ClaudeActivityStore()
     /// The AI pass is the costly one, so it runs slower while nobody is looking.
     var panelOpen = false
     @Published private(set) var historyRevision = 0
@@ -80,6 +81,8 @@ final class Monitor: ObservableObject {
                                 interval: up - lastPowerUptime, at: s.time)
         }
         lastPowerUptime = up
+        claude.refreshIfDue(enabled: settings.data.countClaudeActivity && !s.simulated, now: s.time)
+        alerter?.sendWeeklySummaryIfDue(archive: archive, now: s.time)
         archive.flushIfDue(now: s.time, every: 300)   // the whole file is rewritten each time, so not too often
         let events = engine.evaluate(s, ai: ai.stats, settings: settings.data)
         for case .resolved(let id) in events { silenced.remove(id) }

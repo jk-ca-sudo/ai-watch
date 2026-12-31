@@ -30,6 +30,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             }
         }
         monitor.start()
+        #if AIWATCH_PLUS
+        Plus.shared.start(delegate: self)
+        #endif
         EventLog.write("START AI Watch (live sensors: \(monitor.reader.hasSMC ? "yes" : "no"))")
         Sounds.muted = CommandLine.arguments.contains("--silent")
         if CommandLine.arguments.contains("--open") { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { self.toggle() } }
@@ -40,6 +43,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         monitor.archive.flush()
+        #if AIWATCH_PLUS
+        Plus.shared.stop()
+        #endif
     }
 
     private func render() {
@@ -103,9 +109,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     @objc private func toggle() {
         if popover.isShown { popover.performClose(nil); return }
         guard let button = item.button else { return }
+        showPanel(tab: .now, from: button)
+    }
+
+    /// Opens the panel on one tab, hanging from the given menu bar button.
+    func showPanel(tab: Tab, from button: NSStatusBarButton) {
+        if popover.isShown { popover.performClose(nil) }
         // A plain view controller with a fixed-size hosting view. Letting SwiftUI and the popover
         // negotiate the size made them re-lay each other out on every frame.
-        let view = NSHostingView(rootView: RootView(monitor: monitor, settings: settings, quit: { NSApp.terminate(nil) }))
+        let view = NSHostingView(rootView: RootView(monitor: monitor, settings: settings, quit: { NSApp.terminate(nil) }, tab: tab))
         view.sizingOptions = []
         view.translatesAutoresizingMaskIntoConstraints = true
         view.frame = NSRect(origin: .zero, size: panelSize)

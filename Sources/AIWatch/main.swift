@@ -62,6 +62,10 @@ if let i = args.firstIndex(of: "--login-item"), args.count > i + 1 {
 if args.contains("--selftest") {
     exit(runSelfTest() ? 0 : 1)
 }
+#if AIWATCH_PLUS
+// Extension point: a build made with -D AIWATCH_PLUS can add its own commands. Unused here.
+if let code = PlusCommands.run(Array(args.dropFirst())) { exit(code) }
+#endif
 
 // One copy only.
 if let id = Bundle.main.bundleIdentifier,

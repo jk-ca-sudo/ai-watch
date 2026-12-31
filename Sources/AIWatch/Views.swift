@@ -194,13 +194,14 @@ struct SoundPicker: View {
 // MARK: Panel
 
 enum Tab: String, CaseIterable, Identifiable {
-    case now, ai, history, alerts, sounds, settings
+    case now, ai, claude, history, alerts, sounds, settings
     var id: String { rawValue }
     var label: String { self == .now ? "Power" : self == .ai ? "AI" : rawValue.capitalized }
     var icon: String {
         switch self {
         case .now: return "bolt.fill"
         case .ai: return "sparkles"
+        case .claude: return "text.bubble.fill"
         case .history: return "calendar"
         case .alerts: return "bell.badge.fill"
         case .sounds: return "speaker.wave.2.fill"
@@ -222,6 +223,7 @@ struct RootView: View {
         switch tab {
         case .now: NowTab(monitor: monitor)
         case .ai: AITab(ai: monitor.ai, monitor: monitor)
+        case .claude: ClaudeTab(monitor: monitor, settings: settings)
         case .history: HistoryTab(monitor: monitor)
         case .alerts: AlertsTab(settings: settings)
         case .sounds: SoundsTab(settings: settings)
@@ -639,6 +641,26 @@ struct DisplayTab: View {
                     Text("Shows the charge ahead of the symbol, as in \u{201C}79% \u{26A1}\u{FE0E} 94W\u{201D}.")
                         .font(ui.font(11)).foregroundStyle(.secondary)
                 }
+            }
+            Card(title: "Claude Code") {
+                Toggle(isOn: $settings.data.countClaudeActivity) {
+                    Text("Count Claude Code activity").font(ui.font(13)).frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .toggleStyle(SwitchStyle()).accessibilityLabel("Count Claude Code activity")
+                Toggle(isOn: $settings.data.showDollarEstimates) {
+                    Text("Show dollar estimates").font(ui.font(13)).frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .toggleStyle(SwitchStyle()).accessibilityLabel("Show dollar estimates")
+                Text("Reads Claude Code's own records on this Mac for the Claude tab. Nothing leaves the Mac.")
+                    .font(ui.font(11)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
+            Card(title: "Weekly summary") {
+                Toggle(isOn: $settings.data.weeklySummary) {
+                    Text("Send a summary each Monday morning").font(ui.font(13)).frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .toggleStyle(SwitchStyle()).accessibilityLabel("Send a summary each Monday morning")
+                Text("One notification with what AI tools used over the last 7 days.")
+                    .font(ui.font(11)).foregroundStyle(.secondary)
             }
             Card(title: "Refresh every") {
                 Segmented(options: [(0.5, "½ s"), (1.0, "1 s"), (2.0, "2 s"), (5.0, "5 s")], selection: $settings.data.refreshInterval)

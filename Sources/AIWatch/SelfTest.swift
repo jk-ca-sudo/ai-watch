@@ -213,6 +213,27 @@ func runSelfTest() -> Bool {
     check("system sampler", systemSamplerSelfTest())
     check("AI tool classifier", aiClassifierSelfTest())
     check("history store", historyStoreSelfTest())
+    check("claude activity counter", claudeActivitySelfTest())
+    #if AIWATCH_PLUS
+    check("plus add-on", plusSelfTest())
+    #endif
+
+    // Weekly summary: Monday from 9, once a week, and not on a nearly empty record.
+    var cal = Calendar(identifier: .gregorian); cal.timeZone = TimeZone(identifier: "America/Los_Angeles")!
+    func at(_ day: Int, _ hour: Int) -> Date { cal.date(from: DateComponents(year: 2027, month: 1, day: day, hour: hour))! }
+    check("weekly: due Monday at 9", WeeklySummary.isDue(now: at(4, 9), lastSent: nil, daysRecorded: 7, calendar: cal))
+    check("weekly: not before 9", !WeeklySummary.isDue(now: at(4, 8), lastSent: nil, daysRecorded: 7, calendar: cal))
+    check("weekly: not on Tuesday", !WeeklySummary.isDue(now: at(5, 10), lastSent: nil, daysRecorded: 7, calendar: cal))
+    check("weekly: once per week", !WeeklySummary.isDue(now: at(4, 15), lastSent: WeeklySummary.weekKey(at(4, 9), calendar: cal), daysRecorded: 7, calendar: cal))
+    check("weekly: again the next Monday", WeeklySummary.isDue(now: at(11, 9), lastSent: WeeklySummary.weekKey(at(4, 9), calendar: cal), daysRecorded: 7, calendar: cal))
+    check("weekly: waits for three days of record", !WeeklySummary.isDue(now: at(4, 9), lastSent: nil, daysRecorded: 2, calendar: cal))
+    var wk = HistorySummary(range: .week, from: at(1, 0), dayCount: 7)
+    wk.ai.energyWh = 412; wk.ai.cpuCoreSeconds = 3600 * 52; wk.system.systemWh = 1000; wk.system.peakAIMemoryGB = 31.4
+    check("weekly: text names energy, share, processor and memory",
+          WeeklySummary.text(wk).body == "AI tools used 412 Wh, 41% of this Mac's energy, 52.0 core-h of processor time, a peak of 31.4 GB of memory.")
+    let oldSettings = try? JSONDecoder().decode(SettingsData.self, from: Data("{}".utf8))
+    check("claude: counting, dollar estimates and weekly summary default on for old settings",
+          oldSettings?.countClaudeActivity == true && oldSettings?.showDollarEstimates == true && oldSettings?.weeklySummary == true)
 
     // 10. Live sensors answer on this Mac.
     let r = PowerReader()
@@ -252,6 +273,10 @@ import SwiftUI
     defer { try? FileManager.default.removeItem(at: scratch) }
     let monitor = Monitor(settings: settings, historyDirectory: scratch)
     monitor.ai.showDemo()
+    monitor.claude.showDemo()
+    #if AIWATCH_PLUS
+    Plus.shared.loadSavedForPreview()
+    #endif
     fillDemoHistory(monitor.archive, tools: monitor.ai.tools)
     // Half a minute of real power readings, so the chart has something to show.
     for _ in 0..<60 { monitor.tick(); RunLoop.main.run(until: Date().addingTimeInterval(0.5)) }
@@ -295,8 +320,12 @@ func fillDemoHistory(_ store: HistoryStore, tools: [AIToolUsage]) {
         let busy = (weekday == 1 || weekday == 7) ? 0.25 : 1.0
         let wobble = 0.6 + 0.4 * abs(sin(Double(back) * 1.7))
         let samples = back == 0 ? 180 : Int(900 * busy * wobble)
+        // Work starts at nine, or earlier today when the pictures are drawn before then
+        // (otherwise "Today" would be empty in a screenshot taken at night).
+        let nine = Calendar.current.startOfDay(for: day).addingTimeInterval(9 * 3600)
+        let begin = back == 0 ? min(nine, now.addingTimeInterval(-Double(samples) * 30)) : nine
         for i in 0..<samples {
-            let t = Calendar.current.startOfDay(for: day).addingTimeInterval(9 * 3600 + Double(i) * 30)
+            let t = begin.addingTimeInterval(Double(i) * 30)
             guard t <= now else { break }
             let active = tools.filter { tool in (abs(tool.tool.id.hashValue) &+ i / 40 &+ back) % 3 != 0 || tool.tool.id == "claude-code" }
             store.record(tools: active, interval: 30, at: t)

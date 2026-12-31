@@ -175,6 +175,12 @@ struct SettingsData: Codable, Equatable {
     var bufferFloor = 80.0
     /// Adds the battery's charge ("79%") to the menu bar, ahead of the symbol. Laptops only.
     var showBatteryPercent = false
+    /// Count replies and tokens from Claude Code's own records on this Mac (the Claude tab).
+    var countClaudeActivity = true
+    /// Dollar estimates in the Claude tab. API list prices, not a bill.
+    var showDollarEstimates = true
+    /// One notification each Monday morning with the week's totals.
+    var weeklySummary = true
 
     init() {}
 
@@ -201,6 +207,9 @@ struct SettingsData: Codable, Equatable {
         bufferEnabled = get(.bufferEnabled, d.bufferEnabled)
         bufferFloor = get(.bufferFloor, d.bufferFloor)
         showBatteryPercent = get(.showBatteryPercent, d.showBatteryPercent)
+        countClaudeActivity = get(.countClaudeActivity, d.countClaudeActivity)
+        showDollarEstimates = get(.showDollarEstimates, d.showDollarEstimates)
+        weeklySummary = get(.weeklySummary, d.weeklySummary)
     }
 
     func rule(_ id: RuleID) -> RuleConfig { rules[id.rawValue] ?? RuleInfo.info(id).defaults }

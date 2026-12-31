@@ -159,6 +159,20 @@ final class Alerter: NSObject, UNUserNotificationCenterDelegate {
         alarmTimer = nil
     }
 
+    private var weeklyChecked = Date.distantPast
+
+    /// Once each Monday morning: what AI tools used over the last seven days.
+    func sendWeeklySummaryIfDue(archive: HistoryStore, now: Date) {
+        guard canNotify, settings.data.weeklySummary, now.timeIntervalSince(weeklyChecked) >= 600 else { return }
+        weeklyChecked = now
+        let week = archive.summary(.week, now: now)
+        let sent = UserDefaults.standard.string(forKey: WeeklySummary.defaultsKey)
+        guard WeeklySummary.isDue(now: now, lastSent: sent, daysRecorded: week.dayCount) else { return }
+        UserDefaults.standard.set(WeeklySummary.weekKey(now), forKey: WeeklySummary.defaultsKey)
+        let t = WeeklySummary.text(week)
+        notify(title: t.title, body: t.body, id: "weekly-summary")
+    }
+
     private func notify(title: String, body: String, id: String) {
         guard canNotify, settings.data.sendNotifications else { return }
         let c = UNMutableNotificationContent()

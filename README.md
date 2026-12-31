@@ -24,6 +24,13 @@ The AI tab: what each tool and each session costs right now, and how AI compares
 The History tab: today, 7 days, 30 days, or everything since install.
 
 <p>
+  <img src="docs/claude-light.png" width="390" alt="The Claude tab in light mode: replies today, their worth at API prices, and a table of replies, tokens written and API value for today, 7 days and 30 days">
+  <img src="docs/claude-dark.png" width="390" alt="The Claude tab in dark mode">
+</p>
+
+The Claude tab: what Claude Code did on this Mac, counted from its own records.
+
+<p>
   <img src="docs/now-light.png" width="390" alt="The Power tab: adapter input, system load, battery flow, adapter use and a live chart">
   <img src="docs/alarm-light.png" width="390" alt="The Power tab during a drain: battery out 25 W, adapter at its limit, alerts showing">
 </p>
@@ -56,6 +63,17 @@ I first built [Power Watch](https://github.com/jk-ca-sudo/power-watch) to catch 
 - Live totals for AI processor, AI memory, AI graphics, and AI power, plus split bars comparing AI tools with everything else on the Mac for processor, memory, graphics and power.
 - Whole-Mac indicators for memory pressure, swap used, whole-GPU utilization, and thermal state (plus whole-chip Neural Engine power on macOS versions that report it).
 - One card per running AI tool, split into sessions. Clicking a session expands its top processes. Every child process (shells, compilers, test runners, scripts) is counted under the session that started it.
+
+### Claude Code activity (new in 2.0)
+
+- The **Claude** tab counts the replies and tokens Claude Code produced on this Mac today, over 7 days and over 30 days. It reads the records Claude Code already keeps on your Mac (`~/.claude/projects`); it does not sign in anywhere or use the network.
+- An estimate of what the same work would cost at API list prices. It is not a bill, and a switch in **Settings** hides it.
+- The first count reads every record and can take a few minutes on a Mac with a long history; after that only new records are read, every 15 minutes or when you press **Count again**.
+- Turn it off with **Settings > Claude Code > Count Claude Code activity**.
+
+### Weekly summary (new in 2.0)
+
+Each Monday morning AI Watch sends one notification with what AI tools used over the last 7 days: energy, share of the Mac's energy, processor time and peak memory. Turn it off under **Settings > Weekly summary**.
 
 ### History
 
@@ -136,7 +154,7 @@ AI Watch reads adapter, system, and battery watts directly from the System Manag
 
 ## Privacy
 
-AI Watch makes no network connections, sends no telemetry, and requires no account. It reads process names, executable paths, working folders, and command-line arguments of your own processes in memory only; command-line arguments are never stored, logged, or shown, and session names come only from folder names, recognized folder options, and local model names. Only your settings, remembered charger wattages, alert event log, and daily history totals are saved locally on your Mac; see [PRIVACY.md](PRIVACY.md) for exact file locations and removal commands.
+AI Watch makes no network connections, sends no telemetry, and requires no account. It reads process names, executable paths, working folders, and command-line arguments of your own processes in memory only; command-line arguments are never stored, logged, or shown, and session names come only from folder names, recognized folder options, and local model names. Only your settings, remembered charger wattages, alert event log, daily history totals, and the Claude Code activity counts are saved locally on your Mac; see [PRIVACY.md](PRIVACY.md) for exact file locations and removal commands.
 
 ## Tested hardware
 
@@ -182,11 +200,11 @@ Run the binary inside the app bundle (`"/Applications/AI Watch.app/Contents/MacO
 
 ## Planned for later
 
-Not included in 1.0.0:
+Not included yet:
 
 - Signed and notarized builds with automatic updates.
 - A multi-day soak test.
-- Token counts and API cost tracking.
+- Token counts for tools other than Claude Code.
 - Local-model detail (which model is loaded and token speed).
 
 ## Development note

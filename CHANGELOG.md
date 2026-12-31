@@ -4,6 +4,13 @@ All notable changes to AI Watch are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/).
 
+## [2.0.0] - 2026-12-31
+
+### Added
+
+- **Claude tab**: replies and tokens Claude Code produced on this Mac today, over 7 days and over 30 days, counted from Claude Code's own local records, with an optional estimate at API list prices. No sign-in and no network. Switches in Settings turn the count or the dollar figures off.
+- **Weekly summary**: one notification each Monday morning with the last 7 days' AI energy, share of the Mac's energy, processor time and peak memory. Can be turned off in Settings.
+
 ## [1.1.2] - 2026-12-31
 
 ### Added
