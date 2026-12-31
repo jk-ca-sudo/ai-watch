@@ -170,6 +170,9 @@ struct SettingsData: Codable, Equatable {
     var historyMinutes = 5.0
     var density = Density.normal
     var aiInterval = 2.0
+    /// Battery buffer: while on, the two drain alerts stay quiet until the charge is at or below the floor.
+    var bufferEnabled = false
+    var bufferFloor = 80.0
 
     init() {}
 
@@ -193,9 +196,14 @@ struct SettingsData: Codable, Equatable {
         historyMinutes = get(.historyMinutes, d.historyMinutes)
         density = get(.density, d.density)
         aiInterval = get(.aiInterval, d.aiInterval)
+        bufferEnabled = get(.bufferEnabled, d.bufferEnabled)
+        bufferFloor = get(.bufferFloor, d.bufferFloor)
     }
 
     func rule(_ id: RuleID) -> RuleConfig { rules[id.rawValue] ?? RuleInfo.info(id).defaults }
+
+    /// True while the charge is still above the owner's floor, so a drain on the adapter is allowed.
+    func inBuffer(_ percent: Double) -> Bool { bufferEnabled && percent > bufferFloor }
 }
 
 final class Settings: ObservableObject {

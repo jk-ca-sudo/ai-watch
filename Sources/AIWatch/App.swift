@@ -64,7 +64,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             case .percentOfAdapter: text = "\(Int((s.adapterUse * 100).rounded()))%"
             case .aiMemory, .aiCPU: text = aiText(mode)
             }
-            if draining && mode != .battery { text += " −" + w(-s.batteryW) }
+            if (draining || monitor.usingBuffer) && mode != .battery { text += " −" + w(-s.batteryW) }
         }
 
         let sounding = !monitor.soundingAlarms.isEmpty

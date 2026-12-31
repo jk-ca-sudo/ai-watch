@@ -4,6 +4,12 @@ All notable changes to AI Watch are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-30
+
+### Added
+
+- **Battery buffer** (Alerts tab, off by default): lets the battery cover short peaks on the adapter without a drain alert. While the charge is above the level you choose (80% to start), "Draining while plugged in" and "Battery level falling on adapter" stay quiet; at that level or lower they work as before. The panel and menu bar still show the drain.
+
 ## [1.0.0] - 2026-12-29
 
 First release of AI Watch.

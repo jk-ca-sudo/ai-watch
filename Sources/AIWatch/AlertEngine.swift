@@ -25,6 +25,8 @@ final class AlertEngine {
     private var peakPercentOnAC: Double?
     private var first = true
     private var lastEvaluation: Date?
+    /// The charge is above the owner's battery buffer floor, so the drain alerts stay quiet.
+    private var inBuffer = false
     /// For rules about one process or one session: when each one first went over its limit.
     private var tracks: [RuleID: [String: (since: Date, last: Date)]] = [:]
     /// AI figures older than this are ignored (the sampler stalled, or the Mac just woke).
@@ -49,6 +51,7 @@ final class AlertEngine {
             tracks = [:]
         }
         lastEvaluation = now
+        inBuffer = settings.inBuffer(s.percent)
         let ai = ai.flatMap { abs(now.timeIntervalSince($0.sampledAt)) <= staleAfter ? $0 : nil }
 
         if s.onAC {
@@ -133,11 +136,11 @@ final class AlertEngine {
         switch id {
         case .drainOnAC:
             let drain = -s.batteryW
-            return (s.onAC && drain >= cfg.threshold,
+            return (s.onAC && drain >= cfg.threshold && !inBuffer,
                     "Battery is draining \(String(format: "%.1f", drain)) W while plugged in. Adapter gives \(w(s.inputW)), the Mac needs \(w(s.systemW))." + culprit(ai))
         case .batteryFallingOnAC:
             let drop = (peakPercentOnAC ?? s.percent) - s.percent
-            return (s.onAC && drop >= cfg.threshold,
+            return (s.onAC && drop >= cfg.threshold && !inBuffer,
                     "Battery has fallen \(Int(drop)) points to \(Int(s.percent))% while plugged in.")
         case .weakAdapter:
             return (s.onAC && s.ratedW > 0 && s.ratedW < cfg.threshold,

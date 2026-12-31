@@ -70,6 +70,8 @@ Alerts come in two levels:
 
 When the battery drains while plugged in, the alarm names the AI session drawing the most power (or the busiest by processor when per-process energy is unavailable). You can snooze alerts for 15 minutes, 1 hour, or 4 hours from the panel footer, or run a 25-second simulated **Drain drill** at the bottom of the **Settings** tab to check the alarm path without changing anything on your Mac.
 
+**Battery buffer** (off by default): under heavy load a Mac on its adapter dips into the battery for short peaks. Turn the buffer on at the top of the **Alerts** tab and the two drain alerts stay quiet while the charge is above the level you pick (80% to start). At that level or lower they work as usual, and the panel and menu bar still show the drain.
+
 | Alert | Default trigger | Default response |
 | --- | --- | --- |
 | Draining while plugged in* | Battery discharging 2 W or more on AC, for 5 s | Alarm |
